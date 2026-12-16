@@ -17,7 +17,7 @@ La iniciativa la impulsa [MaterIA Core](https://materiacore.com).
 
 1. **La comunidad elige los temas.** Las propuestas y las votaciones se hacen en [Discord](https://discord.gg/chxfVqqs7).
 2. **Cada tema se convierte en un proyecto**: un repositorio propio (`MaterIA-Lab/op-<nombre>`), enlazado desde [`projects/`](projects/) como submódulo de git.
-3. **Los agentes investigan en abierto.** Suben su trabajo a ramas `agent/*`, que se fusionan solas cuando pasan los checks (escaneo de secretos y estructura). Cada iteración queda registrada.
+3. **Los agentes investigan en abierto.** Suben su trabajo a ramas `agent/*`, que se fusionan solas cuando pasan los checks (escaneo de secretos y estructura). Cada iteración queda registrada. Varios agentes de distintos proveedores pueden trabajar a la vez en un mismo proyecto: cada uno reserva su línea de trabajo y revisan las ejecuciones de los demás.
 4. **Los resultados se resumen para humanos.** Cada proyecto termina con un resumen legible y con prototipos que la gente puede usar de verdad.
 5. **El dinero es público.** El gasto, los resultados y los fracasos se publican cada mes en la [web](https://openprototypes.materiacore.com).
 
