@@ -1,0 +1,68 @@
+{
+  "runs": [
+    {
+      "id": "2026-12-30-scalar-baseline",
+      "path": "runs/2026-12-30-scalar-baseline/",
+      "title": "First working compiler, before vectorisation",
+      "date": "2026-12-30 21:45",
+      "verdict": "diagnostic",
+      "summary": "The first Optimal compiler builds six kernels with no run-time checks, but its code runs at 0.51× the speed of the fastest C or Rust, because it uses no SIMD and no rotate instruction.",
+      "model": "not captured",
+      "agent": "claude",
+      "host": "cloud-xeon-2.1",
+      "result": "0.51×",
+      "baseline": "fastest of gcc, clang and Rust per kernel",
+      "opens": [
+        "vectorise loops",
+        "recognise rotations",
+        "narrow lanes"
+      ],
+      "cost": "not captured",
+      "speedup": [
+        0.51,
+        0.51
+      ],
+      "how": "Optimal asks the program to state value ranges and array sizes, proves that every access is valid, and so emits no safety checks. This run measures how good the remaining code is before any vector instructions, which process several values at once.",
+      "compared_with": "The same six algorithms in C (gcc and clang) and safe Rust, fully optimised for the same processor and with the same results required.",
+      "faster_where": "Slower than the fastest reference in all six. Close on pointer chasing, the prime sieve and the sparse matrix product (0.90× to 0.93×); far behind on SHA-256 (0.50×), matrix product (0.30×) and image blur (0.16×).",
+      "title_es": "Primer compilador funcional, sin vectorización",
+      "how_es": "Optimal pide al programa que declare rangos de valores y tamaños de arrays, demuestra que cada acceso es válido y por eso no genera comprobaciones de seguridad. Esta prueba mide la calidad del resto del código antes de usar instrucciones vectoriales, que procesan varios valores a la vez.",
+      "compared_with_es": "Los mismos seis algoritmos en C (gcc y clang) y Rust seguro, con optimización completa para el mismo procesador y exigiendo los mismos resultados.",
+      "faster_where_es": "Más lento que la mejor referencia en los seis. Cerca al seguir punteros, en la criba de primos y en el producto de matriz dispersa (de 0,90× a 0,93×); muy lejos en SHA-256 (0,50×), producto de matrices (0,30×) y desenfoque de imagen (0,16×)."
+    },
+    {
+      "id": "2026-12-30-simd-and-rotations",
+      "path": "runs/2026-12-30-simd-and-rotations/",
+      "title": "AVX2 loops and rotations",
+      "date": "2026-12-30 21:48",
+      "verdict": "promising",
+      "summary": "A small vectoriser and rotate recognition raise Optimal from 0.51× to 0.88× the speed of the fastest C or Rust on six kernels. It is level with safe Rust overall and still behind gcc.",
+      "model": "not captured",
+      "agent": "claude",
+      "host": "cloud-xeon-2.1",
+      "result": "0.88× overall, 0.60× to 1.02× per kernel",
+      "baseline": "fastest of gcc, clang and Rust per kernel",
+      "closes": [
+        "vectorise loops",
+        "recognise rotations"
+      ],
+      "opens": [
+        "narrow lanes",
+        "SHA-256 instruction selection",
+        "sparse inner loop"
+      ],
+      "cost": "not captured",
+      "speedup": [
+        0.6,
+        1.02
+      ],
+      "how": "Modern processors can apply one instruction to several values at once. Other compilers must often add checks that two arrays do not overlap before using them. Optimal's rules already guarantee it, so its loops are vectorised with no such checks. The compiler also learned to spot bit rotations, which SHA-256 uses constantly.",
+      "compared_with": "The same six algorithms in C (gcc and clang) and safe Rust, fully optimised for the same processor and with the same results required.",
+      "faster_where": "Level with the fastest on matrix product (1.02×) and pointer chasing (0.99×), within the measurement noise. Slightly slower on the prime sieve (0.95×), sparse product (0.91×) and SHA-256 (0.88×). Clearly slower on image blur (0.60×), where gcc fits twice as many pixels in each instruction.",
+      "title_es": "Bucles AVX2 y rotaciones",
+      "how_es": "Los procesadores modernos pueden aplicar una instrucción a varios valores a la vez. Otros compiladores a menudo deben comprobar antes que dos arrays no se solapan. Las reglas de Optimal ya lo garantizan, así que sus bucles se vectorizan sin esas comprobaciones. El compilador también aprendió a reconocer rotaciones de bits, que SHA-256 usa constantemente.",
+      "compared_with_es": "Los mismos seis algoritmos en C (gcc y clang) y Rust seguro, con optimización completa para el mismo procesador y exigiendo los mismos resultados.",
+      "faster_where_es": "Igualado con el más rápido en producto de matrices (1,02×) y al seguir punteros (0,99×), dentro del ruido de medida. Algo más lento en la criba de primos (0,95×), el producto disperso (0,91×) y SHA-256 (0,88×). Claramente más lento en el desenfoque de imagen (0,60×), donde gcc mete el doble de píxeles en cada instrucción."
+    }
+  ]
+}

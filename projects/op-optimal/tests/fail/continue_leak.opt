@@ -1,0 +1,9 @@
+//! error: E-PROOF
+// `i < 5` holds only on the path that did not `continue`; the loop test must not use it.
+fn f(n: i64{0..100}, a: &[i64; 5]) -> i64 {
+    var i: i64{0..101} = 0;
+    var s: i64 = 0;
+    while a[i] < 3 && i < n { i = i + 1; if i >= 5 { continue; } s = s +% a[i]; }
+    return s;
+}
+fn main() -> i32 { return 0; }

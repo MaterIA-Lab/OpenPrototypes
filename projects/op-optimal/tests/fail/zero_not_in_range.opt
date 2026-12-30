@@ -1,0 +1,2 @@
+//! error: E-PROOF
+fn main() -> i32 effects alloc { region { let a = alloc [i64{1..5}; 8]; } return 0; }

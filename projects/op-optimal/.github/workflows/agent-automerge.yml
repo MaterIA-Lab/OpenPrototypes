@@ -1,0 +1,155 @@
+name: Agent auto-merge
+
+# Agents push to agent/* branches. If the secret scan and the progress check pass, this workflow
+# opens (or reuses) a pull request into main, merges the latest main into the branch, rebuilds
+# the generated progress views, and merges the pull request. The research is published live
+# while keeping a PR record of every merge.
+#
+# Several agents can push at once (see coordination/README.md). The merge job runs one at a time
+# across all branches and starts again if main moves while it works, so the generated ledger
+# never loses a run. A conflict in hand-written text leaves the PR open: the agent that pushed
+# runs `python scripts/coord.py sync`, resolves it and pushes again.
+#
+# Requires: Settings → Actions → General →
+#   "Read and write permissions" and "Allow GitHub Actions to create and approve pull requests".
+
+on:
+  push:
+    branches: ["agent/**"]
+
+concurrency:
+  group: agent-automerge-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  secret-scan:
+    uses: ./.github/workflows/gitleaks.yml
+
+  progress:
+    uses: ./.github/workflows/progress.yml
+
+  compiler:
+    uses: ./.github/workflows/compiler.yml
+
+  merge:
+    needs: [secret-scan, progress, compiler]
+    runs-on: ubuntu-latest
+    # One merge into main at a time, whatever the branch.
+    concurrency:
+      group: agent-merge-into-main
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check that there is something new to merge
+        id: head
+        run: |
+          git fetch origin "$BRANCH" "$BASE"
+          tip=$(git rev-parse "origin/${BRANCH}")
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "${BRANCH} moved on to ${tip}; the run for that push merges it."
+            exit 0
+          fi
+          ahead=$(git rev-list --count "origin/${BASE}..${GITHUB_SHA}")
+          echo "${BRANCH} is ${ahead} commit(s) ahead of ${BASE}"
+          if [ "$ahead" = "0" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open or reuse pull request
+        if: steps.head.outputs.skip != 'true'
+        run: |
+          pr=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number -q '.[0].number')
+          if [ -z "$pr" ]; then
+            gh pr create --head "$BRANCH" --base "$BASE" \
+              --title "agent: ${BRANCH#agent/}" \
+              --body "Automated PR from \`${BRANCH}\`. Merged automatically once the secret scan and the progress check pass. See coordination/README.md."
+            pr=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number -q '.[0].number')
+          fi
+          echo "PR=${pr}" >> "$GITHUB_ENV"
+
+      - name: Merge the latest main, rebuild the views and merge
+        id: merge
+        if: steps.head.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH" "$GITHUB_SHA"
+          python scripts/coord.py setup
+          merged=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "$BASE" "$BRANCH"
+            base_sha=$(git rev-parse "origin/${BASE}")
+            if ! git merge --no-edit "origin/${BASE}"; then
+              files=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+              git merge --abort
+              echo "::error::Merging ${BASE} into ${BRANCH} conflicts in hand-written text: ${files}. On the branch run 'python scripts/coord.py sync', keep both agents' content, rebuild with 'python scripts/build_progress.py', commit and push again. The PR stays open."
+              exit 1
+            fi
+            python scripts/build_progress.py
+            python scripts/sync_skills.py
+            python scripts/build_progress.py --check
+            python scripts/sync_skills.py --check
+            python scripts/coord.py check
+            git add -A runs/index.json PROGRESS.md notes/agent-brief.md .claude/skills
+            git diff --cached --quiet || git commit -m "Regenerate progress views after merging ${BASE}"
+            echo "BASE_BEFORE=${base_sha}" >> "$GITHUB_ENV"
+            head=$(git rev-parse HEAD)
+            if [ "$(git rev-list --count "origin/${BASE}..HEAD")" = "0" ]; then
+              echo "Nothing left to merge."; merged=true; break
+            fi
+            if [ "$head" != "$(git rev-parse "origin/${BRANCH}")" ]; then
+              if ! git push origin "HEAD:refs/heads/${BRANCH}"; then
+                echo "${BRANCH} received a new push meanwhile; the run for that push merges it."
+                exit 0
+              fi
+            fi
+            if [ "$(git ls-remote origin "refs/heads/${BASE}" | cut -f1)" != "$base_sha" ]; then
+              echo "${BASE} moved while merging; starting again."
+              continue
+            fi
+            for wait in 3 6 12 24; do
+              if gh pr merge "$PR" --merge --match-head-commit "$head"; then merged=true; break; fi
+              echo "GitHub has not caught up with the new head yet; waiting ${wait}s."
+              sleep "$wait"
+            done
+            if [ "$merged" = "true" ]; then break; fi
+          done
+          if [ "$merged" != "true" ]; then
+            echo "::error::Could not merge ${BRANCH} after several attempts. Push again to retry."
+            exit 1
+          fi
+
+      # The website reads runs/index.json when it is built, and refreshes it in the browser.
+      # A rebuild keeps the server-rendered run log current. A merge done with the workflow
+      # token does not trigger other workflows, so the request is made here.
+      # Optional: needs a SITE_DEPLOY_HOOK secret (a Vercel deploy hook URL) on the repository
+      # or the organization. Without it this step does nothing.
+      - name: Ask the website to rebuild
+        if: steps.head.outputs.skip != 'true' && env.BASE_BEFORE != ''
+        env:
+          HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "SITE_DEPLOY_HOOK is not set. The website still refreshes the run log in the browser."
+            exit 0
+          fi
+          if git diff --quiet "$BASE_BEFORE" HEAD -- runs/index.json; then
+            echo "Run ledger unchanged."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Website rebuild requested."

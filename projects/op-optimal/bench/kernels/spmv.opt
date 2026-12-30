@@ -1,0 +1,22 @@
+// Sparse matrix * vector, CSR. Column indices and row offsets carry their ranges in their type.
+fn kernel(n: i64{1..100000000}, m: i64{0..100000000}, row: &[i32{0..m + 1}; n + 1], col: &[i32{0..n}; m], val: &[f64; m], x: &[f64; n], y: &mut [f64; n]) {
+    for i in 0..n {
+        let a = row[i]; let b = row[i + 1];
+        var s: f64 = 0.0;
+        for k in a..b { s = s + val[k] * x[col[k]]; }
+        y[i] = s;
+    }
+}
+fn main() -> i32 effects io, alloc {
+    region {
+        let n: i64 = 20000; let m: i64 = n * 16;
+        let row = alloc [i32{0..m + 1}; n + 1]; let col = alloc [i32{0..n}; m]; let val = alloc [f64; m]; let x = alloc [f64; n]; let y = alloc [f64; n];
+        for i in 0..n + 1 { row[i] = i32(i * 16); }
+        for k in 0..m { col[k] = i32((k * 7919 + 13) % n); val[k] = f64(k % 13) * 0.5; }
+        for i in 0..n { x[i] = f64(i % 17) - 8.0; }
+        var best: i64 = 9000000000000000000; var sum: f64 = 0.0;
+        for r in 0..40 { let t = clock_ns(); kernel(n, m, &row, &col, &val, &x, &mut y); best = min(best, clock_ns() -% t); sum = sum + y[(r * 7919) % n]; }
+        print_i64(best); print(_, " "); print_u64(bits(sum)); newline();
+    }
+    return 0;
+}

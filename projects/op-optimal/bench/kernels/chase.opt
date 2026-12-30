@@ -1,0 +1,15 @@
+fn kernel(n: i64{1..2000000000}, next: &[i32{0..n}; n], steps: i64) -> i64 {
+    var at: i32{0..n} = 0; var sum: i64 = 0;
+    for s in 0..steps { sum = sum +% i64(at); at = next[at]; }
+    return sum;
+}
+fn main() -> i32 effects io, alloc {
+    region {
+        let n: i64 = 4096; let next = alloc [i32{0..n}; n];
+        for i in 0..n { next[i] = i32((i * 1597 + 51) % n); }
+        var best: i64 = 9000000000000000000; var sum: i64 = 0;
+        for r in 0..15 { let t = clock_ns(); sum = sum +% kernel(n, &next, 4000000); best = min(best, clock_ns() -% t); }
+        print_i64(best); print(_, " "); print_i64(sum); newline();
+    }
+    return 0;
+}

@@ -1,0 +1,20 @@
+//! out: nan-ok 0.333333343 2.000000000 -3 18446744073709551616 8.250000000
+fn mix(a: f64, b: f32, c: f64, d: f64, e: f64, f: f64, g: f64, h: f64, i: f64, j: f64) -> f64 effects trap {
+    if a > 1000.0 { return mix(b2(b), b, c, d, e, f, g, h, i, j); }
+    return (a + f64(b)) + c * d - e / f + (g - h) * i + j;
+}
+fn b2(x: f32) -> f64 { return f64(x); }
+fn main() -> i32 effects io, alloc, trap {
+    let z = 0.0;
+    let n = z / z;
+    if n < 1.0 || n >= 1.0 || n == n || !(n != n) { print(_, "bad"); } else { print(_, "nan-ok"); }
+    print(_, " ");
+    print_f64(f64(f32(1.0) / f32(3.0))); print(_, " ");
+    print_f64(max(min(5.0, 2.0), 1.0)); print(_, " ");
+    print_i64(i64(-3.99)); print(_, " ");
+    let big: u64 = 18446744073709551615;
+    if f64(big) == 18446744073709551616.0 { print(_, "18446744073709551616"); }
+    print(_, " ");
+    print_f64(mix(1.0, 0.5, 2.0, 3.0, 1.0, 4.0, 5.0, 3.0, 0.5, -1.0) + 1.0); newline();
+    return 0;
+}

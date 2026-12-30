@@ -1,0 +1,15 @@
+//! out: 87654321 36
+// More arguments than registers, live values across calls, recursion.
+fn many(a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64, h: i64, n: i64{0..4}) -> i64 effects trap {
+    if n > 0 { return many(b, c, d, e, f, g, h, a, n - 1) +% 0; }
+    return a + b * 10 + c * 100 + d * 1000 + e * 10000 + f * 100000 + g * 1000000 + h * 10000000;
+}
+fn sum(a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64, h: i64, n: i64{0..9}) -> i64 {
+    if n == 0 { return a +% b +% c +% d +% e +% f +% g +% h; }
+    return sum(h, a, b, c, d, e, f, g, n - 1);
+}
+fn main() -> i32 effects io, alloc, trap {
+    print_i64(many(6, 7, 8, 1, 2, 3, 4, 5, 3)); print(_, " ");
+    print_i64(sum(1, 2, 3, 4, 5, 6, 7, 8, 8)); newline();
+    return 0;
+}

@@ -22,3 +22,11 @@ projects:
     repo: MaterIA-Lab/op-supersort
     path: projects/op-supersort
     tags: [performance, sorting, cpu, algorithms]
+
+  - id: optimal
+    title: Optimal
+    status: proposed
+    goal: >-
+      Design a memory-safe language, for AI agents to write, whose compiler uses proved
+      facts to beat optimised C and Rust in speed and memory.
+    tags: [language, compiler, performance, verification]

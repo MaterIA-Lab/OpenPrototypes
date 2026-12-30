@@ -1,0 +1,164 @@
+{
+ "blur": {
+  "optimal": {
+   "median_ns": 3707960,
+   "min_ns": 3522600,
+   "max_ns": 3892614
+  },
+  "gcc-scalar": {
+   "median_ns": 2634953,
+   "min_ns": 2447724,
+   "max_ns": 2750461
+  },
+  "gcc": {
+   "median_ns": 593849,
+   "min_ns": 562467,
+   "max_ns": 621976
+  },
+  "clang": {
+   "median_ns": 827118,
+   "min_ns": 819031,
+   "max_ns": 924489
+  },
+  "rust": {
+   "median_ns": 872396,
+   "min_ns": 842898,
+   "max_ns": 1001087
+  }
+ },
+ "chase": {
+  "optimal": {
+   "median_ns": 7757295,
+   "min_ns": 7228895,
+   "max_ns": 7906787
+  },
+  "gcc-scalar": {
+   "median_ns": 7268420,
+   "min_ns": 7172480,
+   "max_ns": 7678609
+  },
+  "gcc": {
+   "median_ns": 7446420,
+   "min_ns": 7196080,
+   "max_ns": 7958476
+  },
+  "clang": {
+   "median_ns": 7211032,
+   "min_ns": 7171072,
+   "max_ns": 7885370
+  },
+  "rust": {
+   "median_ns": 7576827,
+   "min_ns": 7196502,
+   "max_ns": 7921282
+  }
+ },
+ "matmul": {
+  "optimal": {
+   "median_ns": 8473563,
+   "min_ns": 7773782,
+   "max_ns": 9017514
+  },
+  "gcc-scalar": {
+   "median_ns": 7247418,
+   "min_ns": 7101610,
+   "max_ns": 7659802
+  },
+  "gcc": {
+   "median_ns": 2517652,
+   "min_ns": 2484470,
+   "max_ns": 2818610
+  },
+  "clang": {
+   "median_ns": 3036568,
+   "min_ns": 3008044,
+   "max_ns": 3325589
+  },
+  "rust": {
+   "median_ns": 3161136,
+   "min_ns": 3026608,
+   "max_ns": 3382450
+  }
+ },
+ "sha256": {
+  "optimal": {
+   "median_ns": 1806390,
+   "min_ns": 1721521,
+   "max_ns": 1911728
+  },
+  "gcc-scalar": {
+   "median_ns": 896374,
+   "min_ns": 881359,
+   "max_ns": 1044370
+  },
+  "gcc": {
+   "median_ns": 898154,
+   "min_ns": 894104,
+   "max_ns": 987355
+  },
+  "clang": {
+   "median_ns": 1075303,
+   "min_ns": 981276,
+   "max_ns": 1087598
+  },
+  "rust": {
+   "median_ns": 1070831,
+   "min_ns": 977234,
+   "max_ns": 1072796
+  }
+ },
+ "sieve": {
+  "optimal": {
+   "median_ns": 6305994,
+   "min_ns": 6077692,
+   "max_ns": 6839263
+  },
+  "gcc-scalar": {
+   "median_ns": 5787497,
+   "min_ns": 5731573,
+   "max_ns": 6219986
+  },
+  "gcc": {
+   "median_ns": 6028720,
+   "min_ns": 5936039,
+   "max_ns": 6360602
+  },
+  "clang": {
+   "median_ns": 6198710,
+   "min_ns": 6094578,
+   "max_ns": 6605766
+  },
+  "rust": {
+   "median_ns": 5661823,
+   "min_ns": 5411950,
+   "max_ns": 5981761
+  }
+ },
+ "spmv": {
+  "optimal": {
+   "median_ns": 242810,
+   "min_ns": 241809,
+   "max_ns": 274020
+  },
+  "gcc-scalar": {
+   "median_ns": 236003,
+   "min_ns": 234678,
+   "max_ns": 237577
+  },
+  "gcc": {
+   "median_ns": 235587,
+   "min_ns": 234428,
+   "max_ns": 252765
+  },
+  "clang": {
+   "median_ns": 217837,
+   "min_ns": 215228,
+   "max_ns": 234641
+  },
+  "rust": {
+   "median_ns": 235486,
+   "min_ns": 234856,
+   "max_ns": 261338
+  }
+ }
+}

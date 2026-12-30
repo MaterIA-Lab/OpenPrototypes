@@ -1,0 +1,19 @@
+//! out: 78498
+// No `trap` effect: every index and every overflow is proved.
+fn sieve(n: i64{2..100000001}) -> i64 effects alloc {
+    region {
+        let comp = alloc [bool; n];
+        var count: i64 = 0;
+        for i in 2..n {
+            if !comp[i] {
+                count = count +% 1;
+                if i <= 10000 {
+                    var j: i64{0..200000001} = i * i;
+                    while j < n { comp[j] = true; j = j + i; }
+                }
+            }
+        }
+        return count;
+    }
+}
+fn main() -> i32 effects io, alloc { print_i64(sieve(1000000)); newline(); return 0; }

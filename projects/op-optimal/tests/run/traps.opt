@@ -1,0 +1,14 @@
+//! exit: 101
+//! out: 3
+//! err: index into `a` is below its length failed at
+fn main() -> i32 effects io, alloc, trap {
+    region {
+        let a = alloc [i64; 4];
+        for i in 0..4 { a[i] = i; }
+        var k: i64 = 3;
+        print_i64(a[k]); newline();
+        k = clock_ns();
+        print_i64(a[k + 4]);
+    }
+    return 0;
+}

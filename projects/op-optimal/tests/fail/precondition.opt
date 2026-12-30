@@ -1,0 +1,3 @@
+//! error: E-PROOF
+fn half(x: i64) -> i64 requires x >= 10 { return x / 2; }
+fn main() -> i32 { let y = half(9); return 0; }

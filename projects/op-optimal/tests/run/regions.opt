@@ -1,0 +1,19 @@
+//! out: 0 5050 0
+// Memory is reused after a region ends, and it is always zeroed again.
+fn once(n: i64{1..100000}) -> i64 effects alloc {
+    region {
+        let a = alloc [i64; n];
+        var dirty: i64 = 0;
+        for i in 0..n { dirty = dirty | a[i]; a[i] = -1; }
+        return dirty;
+    }
+}
+fn main() -> i32 effects io, alloc {
+    var bad: i64 = 0;
+    for k in 1..50 { bad = bad | once(k * 1000); }
+    print_i64(bad); print(_, " ");
+    var s: i64 = 0;
+    for i in 0..1000 { if i > 100 { break; } if i % 2 == 3 { continue; } region { let t = alloc [i64; 3]; t[1] = i; s = s +% t[1]; if i == 50 { continue; } } }
+    print_i64(s); print(_, " "); print_i64(once(7)); newline();
+    return 0;
+}

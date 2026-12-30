@@ -1,0 +1,44 @@
+fn rot(x: u32, k: u32{0..32}) -> u32 requires k > 0 { return (x >> k) | (x << (32 - k)); }
+fn kernel(n: i64{0..1000000000}, k: &[u32; 64], msg: &[u32; n * 16], h: &mut [u32; 8], w: &mut [u32; 64]) {
+    for b in 0..n {
+        for i in 0..16 { w[i] = msg[b * 16 + i]; }
+        for i in 16..64 {
+            let x = w[i - 15]; let y = w[i - 2];
+            w[i] = w[i - 16] +% (rot(x, 7) ^ rot(x, 18) ^ (x >> 3)) +% w[i - 7] +% (rot(y, 17) ^ rot(y, 19) ^ (y >> 10));
+        }
+        var a: u32 = h[0]; var bb: u32 = h[1]; var c: u32 = h[2]; var d: u32 = h[3]; var e: u32 = h[4]; var f: u32 = h[5]; var g: u32 = h[6]; var hh: u32 = h[7];
+        for i in 0..64 {
+            let t1 = hh +% (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) +% ((e & f) ^ ((e ^ 0xffffffff) & g)) +% k[i] +% w[i];
+            let t2 = (rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) +% ((a & bb) ^ (a & c) ^ (bb & c));
+            hh = g; g = f; f = e; e = d +% t1; d = c; c = bb; bb = a; a = t1 +% t2;
+        }
+        h[0] = h[0] +% a; h[1] = h[1] +% bb; h[2] = h[2] +% c; h[3] = h[3] +% d; h[4] = h[4] +% e; h[5] = h[5] +% f; h[6] = h[6] +% g; h[7] = h[7] +% hh;
+    }
+}
+// First 32 bits of the fractional part of the cube roots of the first 64 primes, by integer search.
+fn constants(k: &mut [u32; 64]) effects trap {
+    var p: i64{2..1000} = 2; var c: i64{0..65} = 0;
+    while c < 64 {
+        var prime: bool = true;
+        for q in 2..p { if p % q == 0 { prime = false; break; } }
+        if prime {
+            // Largest r with r^3 <= p * 2^96, by bits, comparing in floating point first and exactly modulo 2^64.
+            var r: u64 = 0;
+            for s in 0..36 { let t = r | (1 << u64(35 - s)); let x = f64(t) / 4294967296.0; if x * x * x <= f64(p) { r = t; } }
+            k[c] = u32%(r); c = c + 1;
+        }
+        p = p + 1;
+    }
+}
+fn main() -> i32 effects io, alloc, trap {
+    region {
+        let k = alloc [u32; 64]; constants(&mut k);
+        let n: i64 = 4096; let msg = alloc [u32; n * 16]; let h = alloc [u32; 8]; let w = alloc [u32; 64];
+        for i in 0..n * 16 { msg[i] = u32%(i *% 2654435761); }
+        h[0] = 0x6a09e667; h[1] = 0xbb67ae85; h[2] = 0x3c6ef372; h[3] = 0xa54ff53a; h[4] = 0x510e527f; h[5] = 0x9b05688c; h[6] = 0x1f83d9ab; h[7] = 0x5be0cd19;
+        var best: i64 = 9000000000000000000;
+        for r in 0..25 { let t = clock_ns(); kernel(n, &k, &msg, &mut h, &mut w); best = min(best, clock_ns() -% t); }
+        print_i64(best); print(_, " "); print_u64(u64(h[0]) << 32 | u64(h[7])); newline();
+    }
+    return 0;
+}

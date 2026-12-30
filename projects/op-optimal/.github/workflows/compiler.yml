@@ -1,0 +1,23 @@
+name: Compiler
+
+# Builds the compiler, runs its tests and a short differential fuzz. The automatic merge waits for it.
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo build --release && cargo test --release
+        working-directory: compiler
+      - run: python3 tests/run.py
+      # A new range of seeds on every run.
+      - run: python3 tests/fuzz.py 3000 $((GITHUB_RUN_NUMBER * 3000))

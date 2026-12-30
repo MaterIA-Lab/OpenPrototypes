@@ -1,0 +1,13 @@
+[package]
+name = "optimal"
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+description = "Stage-0 compiler for the Optimal language: no LLVM, no assembler, no linker, no libc"
+
+# Policy: no dependencies. The seed compiler must stay small enough to be rewritten in Optimal.
+[dependencies]
+
+[profile.release]
+debug = false
+overflow-checks = true

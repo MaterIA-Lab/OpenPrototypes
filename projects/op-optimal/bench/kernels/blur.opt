@@ -1,0 +1,22 @@
+// 3x3 box blur on 8-bit pixels; the sum of nine u8 times 7282 >> 16 is an exact division by 9.
+fn kernel(w: i64{3..32769}, h: i64{3..32769}, src: &[u8; h * w], dst: &mut [u8; h * w]) {
+    for y in 1..h - 1 { for x in 1..w - 1 {
+        let i = y * w + x;
+        let a = i32(src[(y - 1) * w + x - 1]) + i32(src[(y - 1) * w + x]) + i32(src[(y - 1) * w + x + 1]);
+        let b = i32(src[y * w + x - 1]) + i32(src[y * w + x]) + i32(src[y * w + x + 1]);
+        let c = i32(src[(y + 1) * w + x - 1]) + i32(src[(y + 1) * w + x]) + i32(src[(y + 1) * w + x + 1]);
+        dst[i] = u8(((a + b + c) * 7282) >> 16);
+    } }
+}
+fn main() -> i32 effects io, alloc {
+    region {
+        let w: i64 = 1920; let h: i64 = 1080; let s = alloc [u8; h * w]; let d = alloc [u8; h * w];
+        var z: u32 = 12345;
+        for i in 0..h * w { z = z *% 1664525 +% 1013904223; s[i] = u8%(z >> 24); }
+        var best: i64 = 9000000000000000000; var sum: i64 = 0;
+        for r in 0..15 { let t = clock_ns(); kernel(w, h, &s, &mut d); best = min(best, clock_ns() -% t); sum = sum +% i64(d[(r * 131071) % (h * w)]); }
+        for i in 0..h * w { sum = sum *% 31 +% i64(d[i]); }
+        print_i64(best); print(_, " "); print_i64(sum); newline();
+    }
+    return 0;
+}
