@@ -15,19 +15,21 @@
       ],
       "url": "https://github.com/MaterIA-Lab/op-supersort",
       "progress": {
-        "runs": 37,
+        "runs": 75,
         "verdicts": {
-          "promising": 5,
-          "failed": 23,
-          "diagnostic": 6,
-          "setup": 3
+          "works": 2,
+          "promising": 12,
+          "failed": 39,
+          "diagnostic": 18,
+          "setup": 4
         },
         "latest": {
-          "id": "2026-12-16-parallel-agents",
-          "title": "Coordination for agents working in parallel",
-          "date": "2026-12-16 15:00",
-          "verdict": "setup",
-          "summary": "Added claims, cross-reviews and a merge driver so that several AI agents (for example Claude and Codex) can run experiments at the same time without repeating work or causing merge conflicts in the shared progress files."
+          "id": "2026-12-30-replacement-selection",
+          "title": "Carry-window sort against a tuned replacement-selection reference",
+          "date": "2026-12-30 11:40",
+          "verdict": "works",
+          "summary": "Replacement selection, the known single-pass method for logs with bounded disorder and the closest prior work, was 8.5–10.9× slower than the carry-window sort in all 8 registered cells, even with an oracle choice of heap and window. It was 2–3× slower than x86-simd-sort, so the carry window's gain comes from holding the window in vector registers, not from the replacement-selection principle.",
+          "result": "carry window vs best replacement selection 9.31–10.87× (jitter16) and 8.46–10.93× (jitter256); vs all references 3.93–5.37× and 2.73–4.04×"
         },
         "human": "https://github.com/MaterIA-Lab/op-supersort/blob/main/PROGRESS.md",
         "agents": "https://github.com/MaterIA-Lab/op-supersort/blob/main/notes/agent-brief.md"
