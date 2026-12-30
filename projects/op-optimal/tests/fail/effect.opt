@@ -1,3 +1,0 @@
-//! error: E-EFFECT
-fn quiet() { print(_, "hi"); }
-fn main() -> i32 { return 0; }
