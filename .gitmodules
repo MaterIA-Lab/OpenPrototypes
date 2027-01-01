@@ -1,3 +1,6 @@
 [submodule "projects/op-supersort"]
 	path = projects/op-supersort
 	url = https://github.com/MaterIA-Lab/op-supersort.git
+[submodule "projects/op-optimal"]
+	path = projects/op-optimal
+	url = https://github.com/MaterIA-Lab/op-optimal.git
