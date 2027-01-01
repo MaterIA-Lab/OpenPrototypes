@@ -40,13 +40,33 @@
       "title": "Optimal",
       "status": "active",
       "goal": "Design a memory-safe language, for AI agents to write, whose compiler uses proved facts to beat optimised C and Rust in speed and memory.",
+      "repo": "MaterIA-Lab/op-optimal",
+      "path": "projects/op-optimal",
       "started": "2026-12-30",
       "tags": [
         "language",
         "compiler",
         "performance",
         "verification"
-      ]
+      ],
+      "url": "https://github.com/MaterIA-Lab/op-optimal",
+      "progress": {
+        "runs": 14,
+        "verdicts": {
+          "promising": 8,
+          "diagnostic": 6
+        },
+        "latest": {
+          "id": "2027-01-01-if-conversion",
+          "title": "Loops with an if, many elements at a time",
+          "date": "2027-01-01 15:55",
+          "verdict": "promising",
+          "summary": "A loop that contains an if was about 8 times slower than the same loop written with the select function, because the compiler handled its elements one by one. Now it computes both sides for many elements at once and keeps the right result. At 1,000 elements 16 of 19 common loops run 2.7 to 84 times as fast as before, and 12 of them beat the best of gcc, clang and Rust. Three loops did not change and remain behind, and loops of up to 7 elements can be up to 1.9 ns slower.",
+          "result": "counting with if costs the same as with select (67 ns per 1,000 elements; before 710 and 90); 16 of 19 loops with an if 2.7× to 84× as fast as before, 0.78× to 17.8× the best reference; the other 3 as before, 0.15× to 0.93×; the six kernels compile to the same bytes"
+        },
+        "human": "https://github.com/MaterIA-Lab/op-optimal/blob/main/PROGRESS.md",
+        "agents": "https://github.com/MaterIA-Lab/op-optimal/blob/main/notes/agent-brief.md"
+      }
     }
   ]
 }

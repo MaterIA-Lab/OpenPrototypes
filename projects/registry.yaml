@@ -29,5 +29,7 @@ projects:
     goal: >-
       Design a memory-safe language, for AI agents to write, whose compiler uses proved
       facts to beat optimised C and Rust in speed and memory.
+    repo: MaterIA-Lab/op-optimal
+    path: projects/op-optimal
     started: 2026-12-30
     tags: [language, compiler, performance, verification]
