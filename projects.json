@@ -51,18 +51,18 @@
       ],
       "url": "https://github.com/MaterIA-Lab/op-optimal",
       "progress": {
-        "runs": 14,
+        "runs": 15,
         "verdicts": {
-          "promising": 8,
+          "promising": 9,
           "diagnostic": 6
         },
         "latest": {
-          "id": "2027-01-01-if-conversion",
-          "title": "Loops with an if, many elements at a time",
-          "date": "2027-01-01 15:55",
+          "id": "2027-01-01-skip-empty-vectors",
+          "title": "Skipping the groups that need no work",
+          "date": "2027-01-01 22:52",
           "verdict": "promising",
-          "summary": "A loop that contains an if was about 8 times slower than the same loop written with the select function, because the compiler handled its elements one by one. Now it computes both sides for many elements at once and keeps the right result. At 1,000 elements 16 of 19 common loops run 2.7 to 84 times as fast as before, and 12 of them beat the best of gcc, clang and Rust. Three loops did not change and remain behind, and loops of up to 7 elements can be up to 1.9 ns slower.",
-          "result": "counting with if costs the same as with select (67 ns per 1,000 elements; before 710 and 90); 16 of 19 loops with an if 2.7× to 84× as fast as before, 0.78× to 17.8× the best reference; the other 3 as before, 0.15× to 0.93×; the six kernels compile to the same bytes"
+          "summary": "A loop that does a lot of work behind an if used to handle its elements one by one. Now it asks once for each group of 4 to 32 elements whether any of them needs the work, and skips the group if not. On data that the processor has not seen before, 25 such loops run 1.2 to 29 times as fast as before, whatever share of the elements needs the work. If the same small array is processed again and again, two of them can take up to 1.4 times as long, and with one element in every four needing the work, up to twice as long.",
+          "result": "25 loops with much work behind a condition 1.2× to 29× as fast as before on 250,000 elements at every random share, 0.70× to 28× on 1,000 elements repeated; the integer one where gcc was 6.7× ahead is now at 0.57× to 1.08× the best reference, the square roots at 0.59× to 1.51×; the six kernels compile to the same bytes"
         },
         "human": "https://github.com/MaterIA-Lab/op-optimal/blob/main/PROGRESS.md",
         "agents": "https://github.com/MaterIA-Lab/op-optimal/blob/main/notes/agent-brief.md"
