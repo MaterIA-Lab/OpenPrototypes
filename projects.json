@@ -51,18 +51,19 @@
       ],
       "url": "https://github.com/MaterIA-Lab/op-optimal",
       "progress": {
-        "runs": 15,
+        "runs": 18,
         "verdicts": {
-          "promising": 9,
+          "promising": 11,
+          "failed": 1,
           "diagnostic": 6
         },
         "latest": {
-          "id": "2027-01-01-skip-empty-vectors",
-          "title": "Skipping the groups that need no work",
-          "date": "2027-01-01 22:52",
+          "id": "2027-01-02-hand-back",
+          "title": "Loops that run once, at full speed in the browser",
+          "date": "2027-01-02 08:50",
           "verdict": "promising",
-          "summary": "A loop that does a lot of work behind an if used to handle its elements one by one. Now it asks once for each group of 4 to 32 elements whether any of them needs the work, and skips the group if not. On data that the processor has not seen before, 25 such loops run 1.2 to 29 times as fast as before, whatever share of the elements needs the work. If the same small array is processed again and again, two of them can take up to 1.4 times as long, and with one element in every four needing the work, up to twice as long.",
-          "result": "25 loops with much work behind a condition 1.2× to 29× as fast as before on 250,000 elements at every random share, 0.70× to 28× on 1,000 elements repeated; the integer one where gcc was 6.7× ahead is now at 0.57× to 1.08× the best reference, the square roots at 0.59× to 1.51×; the six kernels compile to the same bytes"
+          "summary": "A browser first translates each function quickly and badly, and can only change to its good translation when the function is called again, so a long loop that runs once stayed slow to its end. The compiler now makes such loops pause after 1, 2, 4, 8 and so on turns, and the browser changes over in a pause. 16 programs written in the most direct way run 2.0 times as fast as before on average, and take 1.07 times as long as if the good translation had been there from the start.",
+          "result": "16 programs that do their work once run 2.02× [1.99, 2.04] as fast as before, 1.19× to 4.01× each; before, they took 2.16 times as long as with the engine's good code alone, now 1.07 times, 1.14 at worst; the six kernels keep their speed; modules are 1.4 to 1.8 times as large"
         },
         "human": "https://github.com/MaterIA-Lab/op-optimal/blob/main/PROGRESS.md",
         "agents": "https://github.com/MaterIA-Lab/op-optimal/blob/main/notes/agent-brief.md"
